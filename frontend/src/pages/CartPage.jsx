@@ -30,6 +30,22 @@ export default function CartPage() {
     e.preventDefault();
     setPromoError('');
     const code = promoInput.trim().toUpperCase();
+
+    // 1. Check expiration date (30-day promo: Aug 24, 2026)
+    const expirationTime = new Date('2026-08-24T23:59:59Z').getTime();
+    if (Date.now() > expirationTime) {
+      setPromoError(`Promo code '${code}' has expired.`);
+      return;
+    }
+
+    // 2. Check 1-time usage per user account
+    const userKey = user?.email || 'guest';
+    const alreadyUsed = localStorage.getItem(`blancos_used_promo_${userKey}_${code}`);
+    if (alreadyUsed) {
+      setPromoError(`You have already redeemed promo code '${code}' on your account.`);
+      return;
+    }
+
     if (code === 'BLANCOS10' || code === 'VAULT') {
       const disc = subtotal * 0.10;
       setDiscountAmount(disc);

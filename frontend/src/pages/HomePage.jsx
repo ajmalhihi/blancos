@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, SlidersHorizontal, Flame, Sparkles, RefreshCw, Layers, ArrowUpDown, Filter, ChevronDown, Check } from 'lucide-react';
+import { Search, SlidersHorizontal, Flame, Sparkles, RefreshCw, Layers, ArrowUpDown, Filter, ChevronDown, Check, Copy, Clock, Tag } from 'lucide-react';
 import api from '../api/axios';
 import SneakerCard from '../components/SneakerCard';
 
@@ -13,8 +13,34 @@ export default function HomePage({ selectedBrandFromNav }) {
   const [selectedSize, setSelectedSize] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [maxPrice, setMaxPrice] = useState(400);
-  const [sortBy, setSortBy] = useState('featured'); // 'featured' | 'price_low' | 'price_high'
+  const [sortBy, setSortBy] = useState('featured');
   const [showFilters, setShowFilters] = useState(true);
+
+  // Promo Banner Copy State & Live 30-Day Countdown
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [timeLeft, setTimeLeft] = useState({ days: 30, hours: 0, minutes: 0, seconds: 0 });
+
+  // Expiration Target: 30 days from launch (August 24, 2026)
+  const expirationTarget = new Date('2026-08-24T23:59:59Z').getTime();
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const diff = expirationTarget - Date.now();
+      if (diff <= 0) {
+        setTimeLeft(null);
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+      setTimeLeft({ days, hours, minutes, seconds });
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, [expirationTarget]);
 
   // Sync category selected from Navbar
   useEffect(() => {
@@ -52,6 +78,12 @@ export default function HomePage({ selectedBrandFromNav }) {
   useEffect(() => {
     fetchSneakers();
   }, [selectedBrand, selectedSize, maxPrice, sortBy]);
+
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText('BLANCOS10');
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2500);
+  };
 
   const handleResetFilters = () => {
     setSelectedBrand('All');
@@ -108,7 +140,70 @@ export default function HomePage({ selectedBrandFromNav }) {
         </div>
       </section>
 
-      {/* 2. Nike Style Category Tabs Row */}
+      {/* 2. ADVERTISED LIMITED-TIME PROMO BANNER WIDGET WITH COUNTDOWN */}
+      {timeLeft && (
+        <section className="glass-card rounded-3xl p-6 sm:p-8 border border-[#FF6B00]/40 relative overflow-hidden bg-gradient-to-r from-[#FF6B00]/15 via-black to-black shadow-[0_0_40px_rgba(255,107,0,0.15)]">
+          <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#FF6B00]/10 rounded-full blur-3xl pointer-events-none" />
+          
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+            <div className="space-y-2">
+              <div className="flex items-center space-x-2">
+                <span className="px-3 py-1 rounded-full bg-[#FF6B00] text-black text-[10px] font-extrabold uppercase tracking-widest flex items-center gap-1 shadow-md">
+                  <Tag className="w-3 h-3 fill-black stroke-black" />
+                  <span>Limited Time Vault Offer</span>
+                </span>
+                <span className="text-emerald-400 text-xs font-bold flex items-center space-x-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  <span>Expires in 30 Days</span>
+                </span>
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-heading font-extrabold text-white">
+                Get <span className="orange-gradient-text">10% OFF</span> On Your Next Kick Order
+              </h2>
+
+              <p className="text-xs text-gray-300 max-w-xl">
+                Use promo code <strong className="text-white font-mono">BLANCOS10</strong> at checkout to redeem 10% instant discount. Valid for 1-time use per customer account for 30 days.
+              </p>
+            </div>
+
+            {/* Promo Code Box + Live Countdown Widget */}
+            <div className="flex flex-col sm:flex-row items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+              
+              {/* Copy Code Box */}
+              <div className="flex items-center space-x-2 bg-black/60 px-4 py-3 rounded-xl border border-[#FF6B00]/40">
+                <span className="font-mono text-lg font-extrabold text-[#FF6B00] tracking-wider">
+                  BLANCOS10
+                </span>
+                <button
+                  onClick={handleCopyCode}
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  title="Copy Promo Code"
+                >
+                  {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                </button>
+              </div>
+
+              {/* Countdown Display */}
+              <div className="text-center sm:text-left text-xs">
+                <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Offer Expiry Countdown:</span>
+                <div className="flex items-center space-x-2 font-mono font-bold text-white mt-1 text-sm">
+                  <span className="bg-white/10 px-2 py-1 rounded">{timeLeft.days}d</span>
+                  <span>:</span>
+                  <span className="bg-white/10 px-2 py-1 rounded">{String(timeLeft.hours).padStart(2, '0')}h</span>
+                  <span>:</span>
+                  <span className="bg-white/10 px-2 py-1 rounded">{String(timeLeft.minutes).padStart(2, '0')}m</span>
+                  <span>:</span>
+                  <span className="bg-white/10 px-2 py-1 rounded text-[#FF6B00]">{String(timeLeft.seconds).padStart(2, '0')}s</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 3. Nike Style Category Tabs Row */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-white font-nike font-extrabold text-xl tracking-tight uppercase flex items-center space-x-2">
@@ -135,7 +230,7 @@ export default function HomePage({ selectedBrandFromNav }) {
         </div>
       </section>
 
-      {/* 3. Nike Style Product Catalog Header & Filter Control Bar */}
+      {/* 4. Nike Style Product Catalog Header & Filter Control Bar */}
       <section id="catalog" className="space-y-6">
         
         {/* Top Control Bar */}
