@@ -26,21 +26,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoLogin = async (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
-    setPassword(demoPassword);
-    setLoading(true);
-    setErrorMsg('');
-    try {
-      await login(demoEmail, demoPassword);
-      navigate('/');
-    } catch (err) {
-      setErrorMsg('Demo login failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="max-w-md mx-auto py-12 px-4 space-y-6">
       
@@ -104,25 +89,6 @@ export default function LoginPage() {
           </button>
 
         </form>
-
-        {/* Demo Quick Logins */}
-        <div className="pt-4 border-t border-white/10 space-y-2">
-          <p className="text-[11px] text-gray-400 text-center font-semibold">Quick Demo Login Shortcuts:</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              onClick={() => handleDemoLogin('user@blancos.com', 'user123')}
-              className="py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-300 font-semibold transition-colors"
-            >
-              Demo User
-            </button>
-            <button
-              onClick={() => handleDemoLogin('admin@blancos.com', 'admin123')}
-              className="py-2 px-3 rounded-xl bg-[#FF6B00]/10 hover:bg-[#FF6B00]/20 border border-[#FF6B00]/30 text-xs text-[#FF6B00] font-semibold transition-colors"
-            >
-              Admin Portal
-            </button>
-          </div>
-        </div>
 
         <div className="text-center pt-2">
           <p className="text-xs text-gray-400">
